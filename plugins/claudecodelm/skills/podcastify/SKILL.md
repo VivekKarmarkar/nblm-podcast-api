@@ -127,4 +127,4 @@ This skill is intentionally NOT a wrapper around audify. The narrative-generatio
 
 The skill spawns ONE background agent rather than running inline because the agent needs ~15–20 minutes to complete and the parent Claude should stay responsive during that time. This is the "background agent absorbs the wait" architecture from the original problem_statement.md.
 
-For multi-paper batches, run /podcastify once per paper in a wrapping orchestrator that dispatches in parallel (the `nblm-podcast-api` repo has a worked example in `next_steps.md` / `runs/`).
+For multi-paper batches, run /podcastify once per paper in a wrapping orchestrator that dispatches in parallel (the [claude-code-lm repository](https://github.com/VivekKarmarkar/claude-code-lm) has worked examples in `runs/`).

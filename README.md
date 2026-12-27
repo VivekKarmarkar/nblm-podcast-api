@@ -33,30 +33,63 @@ For agents that take skills but not plugins, use [skills.sh](https://skills.sh).
 npx skills add VivekKarmarkar/claude-code-lm --skill '*'
 ```
 
-### Which skill calls which
+### Which skill needs which skill, and which key
 
-| Skill | What you get | Needs |
-|---|---|---|
-| `podcastify` | PDF to podcast, OpenAI voice | `find-evidence-in-paper`, `audify` |
-| `podcastify-plus` | PDF to podcast, ElevenLabs voice with emotion tags | `find-evidence-in-paper`, `audify-eleven`, `podcastify` (example files) |
-| `podcastify-modified` | Your own narrative plus its PDF to podcast, ElevenLabs voice | `find-evidence-in-paper`, `audify-eleven` |
-| `podcastify-and-share`, `podcastify-plus-and-share` | The first two, then shared on Google Drive | the same skills, plus Drive access |
-| `podcastify-modified-and-share` | The third, then shared on Google Drive | the same skills, plus `upload-and-share` |
-| `download-podcastify-and-share`, `download-podcastify-plus-and-share` | Start from a DOI, title or link instead of a PDF | `paper-download-hack`, then the same skills as the share version |
-| `upload-and-share` | A file on Drive, shared | builds on `upload` and `share` |
-| `ask-question-about-paper`, `text-to-highlight-in-paper`, `content-to-highlight-in-paper` | Verbatim passages from a paper | nothing else; same journal format as `find-evidence-in-paper` |
+| Skill | What it does | Other skills it needs | Keys and accounts |
+|---|---|---|---|
+| `podcastify` | PDF to podcast, OpenAI voice | `find-evidence-in-paper`, `audify` | `OPENAI_API_KEY` |
+| `podcastify-plus` | PDF to podcast, ElevenLabs voice with emotion tags | `find-evidence-in-paper`, `audify-eleven`, `podcastify` (example files) | `ELEVENLABS_API_KEY` |
+| `podcastify-modified` | Your own narrative and its PDF to podcast, ElevenLabs voice | `find-evidence-in-paper`, `audify-eleven` | `ELEVENLABS_API_KEY` |
+| `podcastify-and-share` | `podcastify`, then share on Drive | `find-evidence-in-paper`, `audify`, `podcastify` (example files) | `OPENAI_API_KEY`, Google sign-in |
+| `podcastify-plus-and-share` | `podcastify-plus`, then share on Drive | `find-evidence-in-paper`, `audify-eleven`, `podcastify` (example files) | `ELEVENLABS_API_KEY`, Google sign-in |
+| `podcastify-modified-and-share` | `podcastify-modified`, then share on Drive | `find-evidence-in-paper`, `audify-eleven`, `upload-and-share` | `ELEVENLABS_API_KEY`, Google sign-in |
+| `download-podcastify-and-share` | From a DOI, title or link, through to Drive | `paper-download-hack`, and all that `podcastify-and-share` needs | `OPENAI_API_KEY`, Google sign-in |
+| `download-podcastify-plus-and-share` | The same, with the ElevenLabs voice | `paper-download-hack`, and all that `podcastify-plus-and-share` needs | `ELEVENLABS_API_KEY`, Google sign-in |
+| `audify` | Any document to MP3, OpenAI voice | none | `OPENAI_API_KEY` |
+| `audify-eleven` | Tagged text to MP3, ElevenLabs voice | none | `ELEVENLABS_API_KEY` |
+| `find-evidence-in-paper` | Finds the passage that supports or contradicts a claim | none | none |
+| `ask-question-about-paper` | Answers a question with the paper's own words | none | none |
+| `text-to-highlight-in-paper`, `content-to-highlight-in-paper` | Finds a passage from a loose description | none | none |
+| `paper-download-hack` | Reference to PDF: arXiv, publisher links, Unpaywall | none | optional `UNPAYWALL_EMAIL` |
+| `upload`, `share` | Puts a file on Drive; shares a Drive file | none | Google sign-in |
+| `upload-and-share` | Both in one step | builds on `upload` and `share` | Google sign-in |
 
-### What you need to supply
+`PODCAST_SHARE_EMAIL` is an optional default recipient for every podcast skill that ends in `-and-share`.
 
-| For | You need |
-|---|---|
-| Every podcast skill | `pdftotext` and `pdfinfo` (poppler), `ffmpeg`, Python 3 with `pyyaml` |
-| OpenAI voice (`audify`) | your own `OPENAI_API_KEY`, and `pip install openai` |
-| ElevenLabs voice (`audify-eleven`) | your own `ELEVENLABS_API_KEY` on a paid plan (Starter or higher), and `pip install elevenlabs` |
-| Drive sharing | the `gws` command line, signed in to your Google account. Optional: `PODCAST_SHARE_EMAIL`, a default recipient |
-| Paper download | Optional: `UNPAYWALL_EMAIL`, a contact address for the Unpaywall lookup, and Playwright for publisher pages |
+### Set up your keys
 
-Installing needs no keys. Making audio is billed to your own OpenAI or ElevenLabs account.
+Copy [`.env.example`](.env.example) to `.env` and fill in only what you need:
+
+```bash
+OPENAI_API_KEY=         # OpenAI voice
+ELEVENLABS_API_KEY=     # ElevenLabs voice, paid plan (Starter or higher)
+PODCAST_SHARE_EMAIL=    # optional
+UNPAYWALL_EMAIL=        # optional
+```
+
+The skills read these from the environment and do not open `.env` themselves, so load it before you start your agent:
+
+```bash
+set -a; source .env; set +a
+```
+
+Google Drive uses a sign-in instead of a key. Install the `gws` command line (`npm install -g @googleworkspace/cli`), then run `gws auth login -s drive`. Its [readme](https://github.com/googleworkspace/cli) covers the one-time Google Cloud setup.
+
+### Set up your machine
+
+- `pdftotext` and `pdfinfo`: `apt install poppler-utils` or `brew install poppler`
+- `ffmpeg`: `apt install ffmpeg` or `brew install ffmpeg`
+- Python 3 with `pip install pyyaml openai elevenlabs` (`openai` only for the OpenAI voice, `elevenlabs` only for ElevenLabs)
+- Playwright, only if `paper-download-hack` has to open a publisher page
+
+Installing the plugin needs no keys. Making audio is billed to your own OpenAI or ElevenLabs account.
+
+### For agents
+
+1. Install the whole plugin. The skills find each other by folder, so a partial install breaks the podcast skills.
+2. Pick the skill from the table, then check that its keys are set and its commands are on the path before you start.
+3. If a key is missing, tell the user which one and stop. Never print a key or write it to a file that git tracks.
+4. A podcast run writes its files to the current folder and ends with `podcast.mp3`. Start each paper in its own empty folder.
 
 ## Project showcase — website + explainer videos
 
@@ -85,39 +118,23 @@ The "delight brief" applied to all prose-generating phases: target 12–14 min a
 ## What's in this repo
 
 ```
-skills/                                 The 18 skills in the plugin
-.claude-plugin/                         Plugin and marketplace manifests
+.claude-plugin/marketplace.json     Lists the plugin, for the install commands
+plugins/claudecodelm/               The plugin
+  .claude-plugin/plugin.json
+  skills/<name>/                    One folder per skill: SKILL.md, scripts, helpers
+  skills/podcastify/references/     Worked examples that the podcast skills read
+.env.example                        The keys, and which skills use them
 
-problem_statement.md                    Original motivation: the 4-level escalation ladder
-                                        from computer-use to background-agent architecture
-problem_statement_podcast_from_scratch.md  The actual build spec — 7 phases, delight brief
-CLAUDE.md                               Project-level rules + the load-bearing skills list
-
-phase1_verdict.md                       Output of the Phase 1 feasibility swarm
-                                        (8 research agents on Google's NotebookLM API)
-phase1_5_recommendation.md              Output of the Phase 1.5 substitute-research swarm
-                                        (Podcastfy vs ElevenLabs vs build-it-ourselves)
-
-section_explanations/                   Per-section breakdowns of the worked example
-                                        (Bouman et al., Visual Vibration Tomography, CVPR 2022)
-draft_story.md                          Phase 2 synthesizer output
-narrative_refined.md                    Phase 3 hook + arc draft
-narrative_final.md                      Post-hallucination-check, the narrative actually
-                                        narrated in the podcast
-hallucination_audit.md                  The audit log citing journal entries
-
-reconstruction/<paper-stem>/
-  find-evidence-in-paper_<paper-stem>.md   The load-bearing journal — N indexed YAML
-                                            entries, each with verbatim PDF excerpt +
-                                            page citation + evidential classification
-
-papers_to_sample_and_dogfood.md         Future-work: papers to run the pipeline on next
-notebooklm_audio_data_driven_learning.md Future-work: transcribe existing NotebookLM
-                                        outputs to empirically ground the delight brief
-                                        (deferred until GPU setup)
-
-runs/                                   Seven more complete runs, one folder per paper
-claudecodelm-website/                   The original showcase page and its section notes
+runs/<paper>/                       Seven complete runs, one folder per paper
+section_explanations/, draft_story.md, narrative_refined.md,
+hallucination_audit.md, narrative_final.md, reconstruction/
+                                    The reference run (Bouman et al., CVPR 2022)
+problem_statement_podcast_from_scratch.md
+                                    The build spec, for making the pipeline from scratch
+CLAUDE.md                           Rules for working on this repository
+docs/                               How the project got here: research, decisions, roadmaps
+claudecodelm-website/               The original showcase page and its section notes
+claude-design-demo-video/           Source of the demo video
 ```
 
 The actual paper PDFs, the per-page raw text files, and the generated MP3s are deliberately **not** tracked in git (see `.gitignore`) — papers are copyright-sensitive, MP3s are large binary artifacts, and the per-page raw text is essentially the full paper text in plain form.
@@ -148,7 +165,7 @@ For any of the runs, walk the artifacts in this order to retrace:
 6. `hallucination_audit.md` — how the audit consumed the journal to produce corrections
 7. `narrative_final.md` — the narrative actually narrated in the podcast
 
-MP3s are not tracked in git (binary, large, easier to regenerate than to version). The Drive links for the share-variant podcasts are in `papers_to_sample_and_dogfood.md`.
+MP3s are not tracked in git (binary, large, easier to regenerate than to version). The Drive links for the share-variant podcasts are in `docs/papers_to_sample_and_dogfood.md`.
 
 ## Hallucination prevention, concretely
 
@@ -173,17 +190,17 @@ Across all 8 OpenAI-baseline runs (6 original + Bouman VSWE smoke test + FNO Pha
 
 Audio quality at voice `nova` + `audify --speed 0.85` lands consistently at 16–17 min per podcast. Content + pacing now match or beat NotebookLM in places — see e.g. the Mishra/N-to-D operator explanation that grounded the abstract operator-in / operator-out architecture as the physical "apply forces and watch displacements on the boundary" mapping.
 
-**The ElevenLabs upgrade path has shipped.** Four new globally-available skills (`/audify-eleven`, `/podcastify-plus`, `/podcastify-plus-and-share`, `/download-podcastify-plus-and-share`) mirror the original audify + podcastify trio but use ElevenLabs `eleven_v3` with Matilda voice + inline audio tags (`[warmly]`, `[excited]`, `[awe]`, `[whispers]`, `[sighs]`, etc.) for emotional regulation. The existing 4 skills (`audify`, `podcastify`, `podcastify-and-share`, `download-podcastify-and-share`) remain untouched as the OpenAI-TTS baseline. See `podcastify-plus-with-eleven-labs.md` for the build roadmap and `runs/fno_li2020/narrative_v3_tagged.md` for the reference hand-crafted tagged-narrative format. Nakamura-Uhlmann was used as the Phase 5 smoke test of the shipped `/podcastify-plus-and-share` skill — 53 tags, 16:06 enhanced mp3, baseline preserved in parent dir.
+**The ElevenLabs upgrade path has shipped.** Four new globally-available skills (`/audify-eleven`, `/podcastify-plus`, `/podcastify-plus-and-share`, `/download-podcastify-plus-and-share`) mirror the original audify + podcastify trio but use ElevenLabs `eleven_v3` with Matilda voice + inline audio tags (`[warmly]`, `[excited]`, `[awe]`, `[whispers]`, `[sighs]`, etc.) for emotional regulation. The existing 4 skills (`audify`, `podcastify`, `podcastify-and-share`, `download-podcastify-and-share`) remain untouched as the OpenAI-TTS baseline. See `docs/podcastify-plus-with-eleven-labs.md` for the build roadmap and `runs/fno_li2020/narrative_v3_tagged.md` for the reference hand-crafted tagged-narrative format. Nakamura-Uhlmann was used as the Phase 5 smoke test of the shipped `/podcastify-plus-and-share` skill — 53 tags, 16:06 enhanced mp3, baseline preserved in parent dir.
 
-Shipped via the `podcastify-plus-with-eleven-labs.md` roadmap (all 6 phases complete, 2026-05-24):
+Shipped via the `docs/podcastify-plus-with-eleven-labs.md` roadmap (all 6 phases complete, 2026-05-24):
 - ✅ Phase 1 ElevenLabs capability research (5 parallel lanes, official MCP confirmed, v3 tag taxonomy documented)
-- ✅ Phase 2 FNO manual experimentation (baseline + hand-tagged + enhanced, shared to vivekjobapp123@gmail.com)
+- ✅ Phase 2 FNO manual experimentation (baseline + hand-tagged + enhanced)
 - ✅ Phase 3 background-agent feasibility gate (passed empirically on 700-char test narrative)
 - ✅ Phase 4 4 -plus skills shipped (audify-eleven + 3 podcastify-plus variants)
 - ✅ Phase 5 Nakamura-Uhlmann smoke test of `/podcastify-plus-and-share`
 - ✅ Phase 6 closing sequence (sync-os + gitcommit + gitpush)
 
-*No longer high-priority:* the originally-planned empirical-style-extraction project in `notebooklm_audio_data_driven_learning.md` — current quality already matches/beats NotebookLM in places, so transcribing NotebookLM episodes to learn its style isn't the right next investment.
+*No longer high-priority:* the originally-planned empirical-style-extraction project in `docs/notebooklm_audio_data_driven_learning.md` — current quality already matches/beats NotebookLM in places, so transcribing NotebookLM episodes to learn its style isn't the right next investment.
 
 ## Reproducing the pipeline
 

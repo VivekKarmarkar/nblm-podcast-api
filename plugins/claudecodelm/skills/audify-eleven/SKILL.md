@@ -79,7 +79,7 @@ The tag taxonomy is NOT a closed enum — eleven_v3 interprets plausible bracket
 
 ## Prerequisites
 
-- `ELEVENLABS_API_KEY` env var set (Creator tier or higher — free tier blocks API library voices).
+- `ELEVENLABS_API_KEY` env var set (paid plan, Starter or higher — free tier blocks API library voices).
 - `elevenlabs` Python SDK ≥2.49 (`pip install --user elevenlabs`).
 - `ffmpeg` on PATH.
 
