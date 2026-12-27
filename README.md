@@ -15,13 +15,13 @@ This repo holds the **installable plugin**, plus the specification, intermediate
 The skills depend on each other, so they ship together as one plugin:
 
 ```bash
-npx plugins add VivekKarmarkar/claude-code-lm
+npx plugins add VivekKarmarkar/nblm-podcast-api
 ```
 
 Or with Claude Code's own commands:
 
 ```bash
-claude plugin marketplace add VivekKarmarkar/claude-code-lm
+claude plugin marketplace add VivekKarmarkar/nblm-podcast-api
 claude plugin install claudecodelm@claudecodelm
 ```
 
@@ -30,7 +30,7 @@ Then ask for `/claudecodelm:podcastify-plus paper.pdf`.
 For agents that take skills but not plugins, use [skills.sh](https://skills.sh). Keep the `--skill '*'`, because picking skills one by one can leave out something they need:
 
 ```bash
-npx skills add VivekKarmarkar/claude-code-lm --skill '*'
+npx skills add VivekKarmarkar/nblm-podcast-api --skill '*'
 ```
 
 ### Which skill needs which skill, and which key
