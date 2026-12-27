@@ -42,3 +42,6 @@ Thumbs.db
 
 # Playwright MCP temp (console logs, snapshots)
 .playwright-mcp/
+
+# Local session logs, kept off the public repo
+Telegram_calls.md

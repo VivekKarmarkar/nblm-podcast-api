@@ -1,4 +1,4 @@
-# nblm-podcast-api
+# Claude Code LM
 
 A paper-to-podcast pipeline that turns a research-paper PDF into a single-host narrative audio episode, with hallucination prevention built into the architecture.
 
@@ -8,11 +8,59 @@ Most "AI podcast" tools are black boxes — give them a paper, get back an audio
 
 The aesthetic target is something like NotebookLM's two-host podcasts, transposed to single-host narration via OpenAI TTS. The accuracy guarantee is something NotebookLM doesn't offer: a per-paper journal file with one indexed YAML entry per claim, each containing the claim, the verbatim PDF excerpt that bears on it, the page citation, and the AI's classification of the evidential relationship (supports / contradicts / partially_supports / silent).
 
-This repo is the **specification, intermediate artifacts, and worked example** for that pipeline. It is not a packaged tool you can `pip install`. It documents an architecture and one working run of it.
+This repo holds the **installable plugin**, plus the specification, intermediate artifacts and worked examples behind it.
+
+## Install
+
+The skills depend on each other, so they ship together as one plugin:
+
+```bash
+npx plugins add VivekKarmarkar/claude-code-lm
+```
+
+Or with Claude Code's own commands:
+
+```bash
+claude plugin marketplace add VivekKarmarkar/claude-code-lm
+claude plugin install claudecodelm@claudecodelm
+```
+
+Then ask for `/claudecodelm:podcastify-plus paper.pdf`.
+
+For agents that take skills but not plugins, use [skills.sh](https://skills.sh). Keep the `--skill '*'`, because picking skills one by one can leave out something they need:
+
+```bash
+npx skills add VivekKarmarkar/claude-code-lm --skill '*'
+```
+
+### Which skill calls which
+
+| Skill | What you get | Needs |
+|---|---|---|
+| `podcastify` | PDF to podcast, OpenAI voice | `find-evidence-in-paper`, `audify` |
+| `podcastify-plus` | PDF to podcast, ElevenLabs voice with emotion tags | `find-evidence-in-paper`, `audify-eleven`, `podcastify` (example files) |
+| `podcastify-modified` | Your own narrative plus its PDF to podcast, ElevenLabs voice | `find-evidence-in-paper`, `audify-eleven` |
+| `podcastify-and-share`, `podcastify-plus-and-share` | The first two, then shared on Google Drive | the same skills, plus Drive access |
+| `podcastify-modified-and-share` | The third, then shared on Google Drive | the same skills, plus `upload-and-share` |
+| `download-podcastify-and-share`, `download-podcastify-plus-and-share` | Start from a DOI, title or link instead of a PDF | `paper-download-hack`, then the same skills as the share version |
+| `upload-and-share` | A file on Drive, shared | builds on `upload` and `share` |
+| `ask-question-about-paper`, `text-to-highlight-in-paper`, `content-to-highlight-in-paper` | Verbatim passages from a paper | nothing else; same journal format as `find-evidence-in-paper` |
+
+### What you need to supply
+
+| For | You need |
+|---|---|
+| Every podcast skill | `pdftotext` and `pdfinfo` (poppler), `ffmpeg`, Python 3 with `pyyaml` |
+| OpenAI voice (`audify`) | your own `OPENAI_API_KEY`, and `pip install openai` |
+| ElevenLabs voice (`audify-eleven`) | your own `ELEVENLABS_API_KEY` on a paid plan (Starter or higher), and `pip install elevenlabs` |
+| Drive sharing | the `gws` command line, signed in to your Google account. Optional: `PODCAST_SHARE_EMAIL`, a default recipient |
+| Paper download | Optional: `UNPAYWALL_EMAIL`, a contact address for the Unpaywall lookup, and Playwright for publisher pages |
+
+Installing needs no keys. Making audio is billed to your own OpenAI or ElevenLabs account.
 
 ## Project showcase — website + explainer videos
 
-A single-page **project-showcase site** lives in `claudecodelm-website/`, with a portable, self-contained copy in `cloudcodelm reference project website/` (drop-in for a personal site). It walks the project's story — the abstraction ladder, the post-pivot architecture as an interactive animated diagram, and the voice→spec→`/goal` design philosophy — and embeds the Nakamura–Uhlmann *-plus* podcast alongside three explainer videos:
+A single-page **project-showcase site** lives in `claudecodelm-website/` and is live at [vivekkarmarkar.vercel.app/claude-code-lm](https://vivekkarmarkar.vercel.app/claude-code-lm). It walks the project's story — the abstraction ladder, the post-pivot architecture as an interactive animated diagram, and the voice→spec→`/goal` design philosophy — and embeds the Nakamura–Uhlmann *-plus* podcast alongside three explainer videos:
 
 - **Demo** (~1 min) — the product demo: https://youtu.be/Q_IQ2MiEk_g
 - **Architecture explainer** (~2 min) — a narrated walkthrough of the pipeline: https://youtu.be/WaYVJCHWjaI
@@ -24,7 +72,7 @@ The video source files live under `project-explainer-videos/` (not tracked in gi
 
 | Phase | What happens | Load-bearing skill |
 |---|---|---|
-| 0 | Download the paper PDF | `paper-download-hack` (curl → Unpaywall → Playwright → Sci-Hub cascade) |
+| 0 | Download the paper PDF | `paper-download-hack` (direct link → Unpaywall → publisher page) |
 | 1 | Section discovery + per-section explanations | parallel agent swarm |
 | 2 | Synthesize per-section explanations into one story draft | one synthesizer agent |
 | 3 | Refine into a hook + 6-beat narrative arc | Claude orchestrator |
@@ -37,6 +85,9 @@ The "delight brief" applied to all prose-generating phases: target 12–14 min a
 ## What's in this repo
 
 ```
+skills/                                 The 18 skills in the plugin
+.claude-plugin/                         Plugin and marketplace manifests
+
 problem_statement.md                    Original motivation: the 4-level escalation ladder
                                         from computer-use to background-agent architecture
 problem_statement_podcast_from_scratch.md  The actual build spec — 7 phases, delight brief
@@ -65,7 +116,8 @@ notebooklm_audio_data_driven_learning.md Future-work: transcribe existing Notebo
                                         outputs to empirically ground the delight brief
                                         (deferred until GPU setup)
 
-affection.md                            A separate, less serious tradition
+runs/                                   Seven more complete runs, one folder per paper
+claudecodelm-website/                   The original showcase page and its section notes
 ```
 
 The actual paper PDFs, the per-page raw text files, and the generated MP3s are deliberately **not** tracked in git (see `.gitignore`) — papers are copyright-sensitive, MP3s are large binary artifacts, and the per-page raw text is essentially the full paper text in plain form.
@@ -135,13 +187,7 @@ Shipped via the `podcastify-plus-with-eleven-labs.md` roadmap (all 6 phases comp
 
 ## Reproducing the pipeline
 
-This repo doesn't ship as a CLI; it documents an architecture executed by a Claude Code session driving the listed skills. To reproduce a similar run you would need:
-
-- A working [Claude Code](https://claude.com/claude-code) install
-- The skills: `paper-download-hack`, `ask-question-about-paper`, `find-evidence-in-paper`, `text-to-highlight-in-paper`, `audify`, `upload-and-share`, `swarm`, `new-md` (OpenAI-baseline track) — and for the ElevenLabs track: `audify-eleven`, `podcastify-plus`, `podcastify-plus-and-share`, `download-podcastify-plus-and-share`
-- `OPENAI_API_KEY` in env (for `audify`) — and for the ElevenLabs track, `ELEVENLABS_API_KEY` (Starter tier or higher; free tier blocks API library voices with HTTP 402)
-- A Google Workspace CLI (`gws`) auth set up if you want `/upload-and-share`
-- `pdftotext`, `ffmpeg`, and a recent Python 3 on PATH (plus `pip install --user elevenlabs` for the ElevenLabs track)
+The quickest way is to install the plugin above. To rebuild the pipeline from its spec instead, you also need `swarm` and `new-md` from [claude-code-os](https://github.com/VivekKarmarkar/claude-code-os).
 
 Fire the pipeline against a paper by giving the spec file to Claude Code as a `/goal` and letting the autonomous background agent in `problem_statement_podcast_from_scratch.md` run it.
 

@@ -1,4 +1,4 @@
-# nblm-podcast-api — Project CLAUDE.md
+# Claude Code LM — Project CLAUDE.md
 
 ## Project goal
 
@@ -32,7 +32,7 @@ Per the global CLAUDE.md: use `vivekkmk.assistant@gmail.com` for any Google auth
 - `problem_statement_podcast_from_scratch.md` — Current build spec. THIS is the spec /goal will be fired against.
 - `phase1_verdict.md` — Output of the Phase 1 feasibility swarm. Documents why the Google Audio Overview API is off the table.
 - `phase1_5_recommendation.md` — Output of the Phase 1.5 substitute-research swarm. Documents the Podcastfy/ElevenLabs analysis and was superseded by Vivek's pivot to "build it ourselves."
-- `affection.md` — Vivek's affection journal.
+- `skills/` — The published, portable copies of the skills, shipped as the `claudecodelm` plugin. Keep personal defaults and laptop paths out of these copies.
 - `CLAUDE.md` — this file.
 
 ## Background-agent discipline
