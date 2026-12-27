@@ -1,0 +1,16 @@
+{
+  "name": "tweet-skills",
+  "version": "1.0.0",
+  "description": "Read, filter and summarize posts from X, including a plain-English briefing from the Claude Code team",
+  "author": {
+    "name": "Vivek Karmarkar",
+    "url": "https://github.com/VivekKarmarkar"
+  },
+  "keywords": [
+    "twitter",
+    "x",
+    "claude-code",
+    "skills"
+  ],
+  "repository": "https://github.com/VivekKarmarkar/nblm-podcast-api"
+}
