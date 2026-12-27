@@ -11,6 +11,11 @@
       "source": "./plugins/claudecodelm",
       "description": "Turn a research paper into a single-host podcast, with its claims checked against the PDF",
       "homepage": "https://vivekkarmarkar.vercel.app/claude-code-lm"
+    },
+    {
+      "name": "tweet-skills",
+      "source": "./plugins/tweet-skills",
+      "description": "Read, filter and summarize posts from X, including a plain-English briefing from the Claude Code team"
     }
   ]
 }

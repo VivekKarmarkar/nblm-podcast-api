@@ -33,6 +33,8 @@ For agents that take skills but not plugins, use [skills.sh](https://skills.sh).
 npx skills add VivekKarmarkar/nblm-podcast-api --skill '*'
 ```
 
+Both `npx` commands also install the six [Tweet Skills](plugins/tweet-skills/README.md), a separate small plugin kept in this repository. They need no API key, but reading posts needs a signed-in X account. The Claude Code commands above install the podcast plugin alone.
+
 ### Which skill needs which skill, and which key
 
 | Skill | What it does | Other skills it needs | Keys and accounts |
@@ -123,6 +125,7 @@ plugins/claudecodelm/               The plugin
   .claude-plugin/plugin.json
   skills/<name>/                    One folder per skill: SKILL.md, scripts, helpers
   skills/podcastify/references/     Worked examples that the podcast skills read
+plugins/tweet-skills/               A second, separate plugin: skills for reading and writing posts on X
 .env.example                        The keys, and which skills use them
 
 runs/<paper>/                       Seven complete runs, one folder per paper
