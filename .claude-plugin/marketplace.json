@@ -1,0 +1,16 @@
+{
+  "name": "claudecodelm",
+  "description": "Claude Code LM: turn research papers into grounded, narrated podcasts",
+  "owner": {
+    "name": "Vivek Karmarkar",
+    "url": "https://github.com/VivekKarmarkar"
+  },
+  "plugins": [
+    {
+      "name": "claudecodelm",
+      "source": "./plugins/claudecodelm",
+      "description": "Turn a research paper into a single-host podcast, with its claims checked against the PDF",
+      "homepage": "https://vivekkarmarkar.vercel.app/claude-code-lm"
+    }
+  ]
+}
