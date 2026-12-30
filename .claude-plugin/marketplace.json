@@ -10,7 +10,7 @@
       "name": "claudecodelm",
       "source": "./plugins/claudecodelm",
       "description": "Turn a research paper into a single-host podcast, with its claims checked against the PDF",
-      "homepage": "https://vivekkarmarkar.vercel.app/claude-code-lm"
+      "homepage": "https://vivekkarmarkar.tech/claude-code-lm"
     },
     {
       "name": "tweet-skills",
