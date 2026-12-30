@@ -95,7 +95,7 @@ Installing the plugin needs no keys. Making audio is billed to your own OpenAI o
 
 ## Project showcase — website + explainer videos
 
-A single-page **project-showcase site** lives in `claudecodelm-website/` and is live at [vivekkarmarkar.vercel.app/claude-code-lm](https://vivekkarmarkar.vercel.app/claude-code-lm). It walks the project's story — the abstraction ladder, the post-pivot architecture as an interactive animated diagram, and the voice→spec→`/goal` design philosophy — and embeds the Nakamura–Uhlmann *-plus* podcast alongside three explainer videos:
+A single-page **project-showcase site** lives in `claudecodelm-website/` and is live at [vivekkarmarkar.tech/claude-code-lm](https://vivekkarmarkar.tech/claude-code-lm). It walks the project's story — the abstraction ladder, the post-pivot architecture as an interactive animated diagram, and the voice→spec→`/goal` design philosophy — and embeds the Nakamura–Uhlmann *-plus* podcast alongside three explainer videos:
 
 - **Demo** (~1 min) — the product demo: https://youtu.be/Q_IQ2MiEk_g
 - **Architecture explainer** (~2 min) — a narrated walkthrough of the pipeline: https://youtu.be/WaYVJCHWjaI
